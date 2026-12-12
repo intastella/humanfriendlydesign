@@ -1,0 +1,62 @@
+# .github/workflows/deploy.yml
+# Publishes humanfriendlydesign.com to the Linode server whenever a pull
+# request is merged into master (a merge is a push to master). It can also be
+# run by hand from the Actions tab.
+#
+# The built site (*.html, css/, js/, img/ ...) is committed to the repo, as it
+# is today, so this job copies those files; it does not run gulp.
+
+name: Deploy site
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+# Never run two deploys at once; a newer merge waits for the one in progress.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the merged code
+        uses: actions/checkout@v4
+
+      - name: Load the deploy key
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Copy the site to Linode
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+        run: |
+          # Only the public files go up; src/, node_modules, build config and
+          # the local preview server stay behind. No --delete, so nothing
+          # already on the server is removed.
+          rsync -rltvz --chmod=D755,F644 \
+            -e "ssh -i ~/.ssh/deploy_key -p ${DEPLOY_PORT:-22} -o StrictHostKeyChecking=yes" \
+            .htaccess ./*.html css js img fonts downloads work \
+            "${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH%/}/"
+
+      - name: Check the live site answers
+        run: curl --fail --silent --show-error --location --max-time 30 -o /dev/null https://humanfriendlydesign.com/
+
+      - name: Remove the key from the runner
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
