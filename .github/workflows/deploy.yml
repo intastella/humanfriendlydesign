@@ -3,8 +3,8 @@
 # request is merged into master (a merge is a push to master). It can also be
 # run by hand from the Actions tab.
 #
-# The built site (*.html, css/, js/, img/ ...) is committed to the repo, as it
-# is today, so this job copies those files; it does not run gulp.
+# The server pulls master itself: the deploy key may only run
+# /usr/local/bin/hfd-deploy, which fast-forwards the site's git checkout.
 
 name: Deploy site
 
@@ -25,9 +25,6 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out the merged code
-        uses: actions/checkout@v4
-
       - name: Load the deploy key
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
@@ -39,20 +36,12 @@ jobs:
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 644 ~/.ssh/known_hosts
 
-      - name: Copy the site to Linode
+      - name: Tell the server to pull master
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
-          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
         run: |
-          # Only the public files go up; src/, node_modules, build config and
-          # the local preview server stay behind. No --delete, so nothing
-          # already on the server is removed.
-          rsync -rltvz --chmod=D755,F644 \
-            -e "ssh -i ~/.ssh/deploy_key -p ${DEPLOY_PORT:-22} -o StrictHostKeyChecking=yes" \
-            .htaccess ./*.html css js img fonts downloads work \
-            "${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH%/}/"
+          ssh -T -i ~/.ssh/deploy_key -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes "root@${DEPLOY_HOST}"
 
       - name: Check the live site answers
         run: curl --fail --silent --show-error --location --max-time 30 -o /dev/null https://humanfriendlydesign.com/
