@@ -4,7 +4,6 @@ module.exports = [
     entry: {
       global: './src/js/global.js',
       loading: './src/js/loading.js',
-      home: './src/js/home.js',
       work: './src/js/work.js'
     },
     output: {
@@ -17,7 +16,6 @@ module.exports = [
     entry: {
       global: './src/js/global.js',
       loading: './src/js/loading.js',
-      home: './src/js/home.js',
       work: './src/js/work.js'
     },
     output: {

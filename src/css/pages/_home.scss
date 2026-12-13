@@ -72,30 +72,14 @@
   max-width: 480px;
 
   @include breakpoint($screen-medium) {
-    @include hidden;
-  }
-}
-
-.spline-desktop-embed {
-  @include hidden;
-  @include center;
-  width: 560px;
-  height: 360px;
-  transition: all $transition-xlong;
-  transform: scale(0.75);
-
-  @include breakpoint($screen-medium) {
     @include absolute;
-    @include block;
     top: 0;
     right: -32px;
+    width: 560px;
+    max-width: none;
+    height: 360px;
     margin: 0;
-    opacity: 0;
-  }
-
-  &--on {
-    opacity: 1;
-    transform: scale(1);
+    object-fit: contain;
   }
 
   @include breakpoint($screen-large) {
