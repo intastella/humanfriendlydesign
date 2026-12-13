@@ -1727,8 +1727,26 @@ a:hover .tmpl-link-arrow__icon, .tmpl-link-arrow__icon:hover, a:focus .tmpl-link
 }
 @media (min-width: 768px) {
   .spline-desktop-static {
-    display: none;
+    position: absolute;
+    top: 0;
+    right: -32px;
+    width: 560px;
+    max-width: none;
+    height: 360px;
+    margin: 0;
+    -o-object-fit: contain;
+       object-fit: contain;
+    transition: opacity 0.75s cubic-bezier(0.075, 0.82, 0.165, 1);
   }
+}
+@media (min-width: 1024px) {
+  .spline-desktop-static {
+    top: 60px;
+    right: -48px;
+  }
+}
+.spline-desktop-static--off {
+  opacity: 0;
 }
 
 .spline-desktop-embed {

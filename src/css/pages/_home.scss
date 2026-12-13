@@ -71,8 +71,27 @@
   @include center;
   max-width: 480px;
 
+  // On larger screens the static image sits where the 3D embed will be,
+  // then fades out once the embed has loaded.
   @include breakpoint($screen-medium) {
-    @include hidden;
+    @include absolute;
+    top: 0;
+    right: -32px;
+    width: 560px;
+    max-width: none;
+    height: 360px;
+    margin: 0;
+    object-fit: contain;
+    transition: opacity $transition-xlong;
+  }
+
+  @include breakpoint($screen-large) {
+    top: 60px;
+    right: -48px;
+  }
+
+  &--off {
+    opacity: 0;
   }
 }
 
